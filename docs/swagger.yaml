@@ -1,0 +1,132 @@
+definitions:
+  model.ActionKnoxUnseal:
+    properties:
+      aes_key:
+        type: string
+      hmac_key:
+        type: string
+      name:
+        type: string
+      token:
+        type: string
+    required:
+    - aes_key
+    - hmac_key
+    - name
+    - token
+    type: object
+  model.KnoxResponse:
+    properties:
+      aes:
+        $ref: '#/definitions/model.SealStatus'
+      hmac:
+        $ref: '#/definitions/model.SealStatus'
+      version:
+        type: string
+    type: object
+  model.SealStatus:
+    properties:
+      is_sealed:
+        type: boolean
+      sealed_timestamp:
+        type: string
+      unseal_timestamp:
+        type: string
+    type: object
+  model.SuccessResponse:
+    properties:
+      success:
+        type: boolean
+    type: object
+  response.APIError:
+    description: |
+      # API Error Codes
+
+      | Code                  | Description                                                        |
+      |---------------------- |--------------------------------------------------------------------|
+      | BAD_REQUEST           | The request sent was invalid or malformed.                         |
+      | KNOX_IS_SEALED        | The server is currently sealed/locked and cannot process requests. |
+      | KNOX_INVALID_TOKEN    | The provided administrator token is incorrect or expired.          |
+      | KNOX_INVALID_AES_KEY  | The provided AES key does not meet requirements or is invalid.     |
+      | KNOX_INVALID_HMAC_KEY | The provided HMAC key does not meet requirements or is invalid.    |
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+    type: object
+  response.ValidatorAPIError:
+    properties:
+      code:
+        type: string
+      errors:
+        items:
+          $ref: '#/definitions/response.ValidatorError'
+        type: array
+      message:
+        type: string
+    type: object
+  response.ValidatorError:
+    properties:
+      error:
+        type: string
+      expected: {}
+      field:
+        type: string
+    type: object
+info:
+  contact: {}
+paths:
+  /knox/status:
+    get:
+      description: get knox status
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.KnoxResponse'
+      summary: Get KnoxResponse status on if AES or HMAC is available
+      tags:
+      - knox
+  /knox/unseal:
+    post:
+      consumes:
+      - application/json
+      description: Unseal knox using provided keys and tokens.
+      parameters:
+      - description: The request to tell the server to unseal
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.ActionKnoxUnseal'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.SuccessResponse'
+        "400":
+          description: Validation failed for input fields
+          schema:
+            $ref: '#/definitions/response.ValidatorAPIError'
+        "403":
+          description: 'Possible codes: INVALID_TOKEN, INVALID_AES_KEY, INVALID_HMAC_KEY'
+          schema:
+            $ref: '#/definitions/response.APIError'
+      summary: Unseal knox with specific keys
+      tags:
+      - knox
+  /ping:
+    get:
+      description: Ping Pong
+      produces:
+      - application/json
+      responses: {}
+      summary: Ping Pong
+      tags:
+      - v1
+swagger: "2.0"
