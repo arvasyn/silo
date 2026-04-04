@@ -6,6 +6,7 @@ import (
 	"os"
 
 	_ "github.com/arvasyn/silo/internal/ent/runtime"
+	"github.com/arvasyn/silo/internal/services/redis"
 
 	"github.com/arvasyn/silo/internal/api"
 	"github.com/arvasyn/silo/internal/ent"
@@ -24,11 +25,16 @@ import (
 // @license.name  Apache 2.0
 // @license.url   http://www.apache.org/licenses/LICENSE-2.0.html
 
-// @Description Possible error codes:
 func Serve() {
 	SetupLogger()
 
 	err := ent.Connect()
+	if err != nil {
+		log.Fatal(err)
+		return
+	}
+
+	err = redis.Connect()
 	if err != nil {
 		log.Fatal(err)
 		return
