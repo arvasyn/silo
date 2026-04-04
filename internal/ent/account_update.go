@@ -10,7 +10,9 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/arvasyn/silo/api/model"
 	"github.com/arvasyn/silo/internal/ent/account"
 	"github.com/arvasyn/silo/internal/ent/device"
 	"github.com/arvasyn/silo/internal/ent/organization"
@@ -33,20 +35,6 @@ func (_u *AccountUpdate) Where(ps ...predicate.Account) *AccountUpdate {
 	return _u
 }
 
-// SetAdministrator sets the "administrator" field.
-func (_u *AccountUpdate) SetAdministrator(v bool) *AccountUpdate {
-	_u.mutation.SetAdministrator(v)
-	return _u
-}
-
-// SetNillableAdministrator sets the "administrator" field if the given value is not nil.
-func (_u *AccountUpdate) SetNillableAdministrator(v *bool) *AccountUpdate {
-	if v != nil {
-		_u.SetAdministrator(*v)
-	}
-	return _u
-}
-
 // SetFlags sets the "flags" field.
 func (_u *AccountUpdate) SetFlags(v uint64) *AccountUpdate {
 	_u.mutation.ResetFlags()
@@ -65,6 +53,18 @@ func (_u *AccountUpdate) SetNillableFlags(v *uint64) *AccountUpdate {
 // AddFlags adds value to the "flags" field.
 func (_u *AccountUpdate) AddFlags(v int64) *AccountUpdate {
 	_u.mutation.AddFlags(v)
+	return _u
+}
+
+// SetActionsRequired sets the "actions_required" field.
+func (_u *AccountUpdate) SetActionsRequired(v []model.ActionRequiredResponse) *AccountUpdate {
+	_u.mutation.SetActionsRequired(v)
+	return _u
+}
+
+// AppendActionsRequired appends value to the "actions_required" field.
+func (_u *AccountUpdate) AppendActionsRequired(v []model.ActionRequiredResponse) *AccountUpdate {
+	_u.mutation.AppendActionsRequired(v)
 	return _u
 }
 
@@ -368,14 +368,19 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
-	if value, ok := _u.mutation.Administrator(); ok {
-		_spec.SetField(account.FieldAdministrator, field.TypeBool, value)
-	}
 	if value, ok := _u.mutation.Flags(); ok {
 		_spec.SetField(account.FieldFlags, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.AddedFlags(); ok {
 		_spec.AddField(account.FieldFlags, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.ActionsRequired(); ok {
+		_spec.SetField(account.FieldActionsRequired, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedActionsRequired(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, account.FieldActionsRequired, value)
+		})
 	}
 	if value, ok := _u.mutation.Email(); ok {
 		_spec.SetField(account.FieldEmail, field.TypeString, value)
@@ -581,20 +586,6 @@ type AccountUpdateOne struct {
 	mutation *AccountMutation
 }
 
-// SetAdministrator sets the "administrator" field.
-func (_u *AccountUpdateOne) SetAdministrator(v bool) *AccountUpdateOne {
-	_u.mutation.SetAdministrator(v)
-	return _u
-}
-
-// SetNillableAdministrator sets the "administrator" field if the given value is not nil.
-func (_u *AccountUpdateOne) SetNillableAdministrator(v *bool) *AccountUpdateOne {
-	if v != nil {
-		_u.SetAdministrator(*v)
-	}
-	return _u
-}
-
 // SetFlags sets the "flags" field.
 func (_u *AccountUpdateOne) SetFlags(v uint64) *AccountUpdateOne {
 	_u.mutation.ResetFlags()
@@ -613,6 +604,18 @@ func (_u *AccountUpdateOne) SetNillableFlags(v *uint64) *AccountUpdateOne {
 // AddFlags adds value to the "flags" field.
 func (_u *AccountUpdateOne) AddFlags(v int64) *AccountUpdateOne {
 	_u.mutation.AddFlags(v)
+	return _u
+}
+
+// SetActionsRequired sets the "actions_required" field.
+func (_u *AccountUpdateOne) SetActionsRequired(v []model.ActionRequiredResponse) *AccountUpdateOne {
+	_u.mutation.SetActionsRequired(v)
+	return _u
+}
+
+// AppendActionsRequired appends value to the "actions_required" field.
+func (_u *AccountUpdateOne) AppendActionsRequired(v []model.ActionRequiredResponse) *AccountUpdateOne {
+	_u.mutation.AppendActionsRequired(v)
 	return _u
 }
 
@@ -946,14 +949,19 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 			}
 		}
 	}
-	if value, ok := _u.mutation.Administrator(); ok {
-		_spec.SetField(account.FieldAdministrator, field.TypeBool, value)
-	}
 	if value, ok := _u.mutation.Flags(); ok {
 		_spec.SetField(account.FieldFlags, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.AddedFlags(); ok {
 		_spec.AddField(account.FieldFlags, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.ActionsRequired(); ok {
+		_spec.SetField(account.FieldActionsRequired, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedActionsRequired(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, account.FieldActionsRequired, value)
+		})
 	}
 	if value, ok := _u.mutation.Email(); ok {
 		_spec.SetField(account.FieldEmail, field.TypeString, value)

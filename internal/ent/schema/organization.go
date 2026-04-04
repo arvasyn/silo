@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
@@ -32,6 +33,14 @@ func (Organization) Fields() []ent.Field {
 		field.Enum("type").
 			Values("personal", "enterprise").
 			Default("personal"),
+	}
+}
+
+func (Organization) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		edge.Annotation{
+			StructTag: `json:"with"`,
+		},
 	}
 }
 

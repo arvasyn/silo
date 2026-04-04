@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/arvasyn/silo/api/model"
 	"github.com/arvasyn/silo/internal/ent/account"
 	"github.com/arvasyn/silo/internal/ent/predicate"
 	"github.com/arvasyn/silo/internal/ent/profile"
@@ -26,6 +27,20 @@ type ProfileUpdate struct {
 // Where appends a list predicates to the ProfileUpdate builder.
 func (_u *ProfileUpdate) Where(ps ...predicate.Profile) *ProfileUpdate {
 	_u.mutation.Where(ps...)
+	return _u
+}
+
+// SetName sets the "name" field.
+func (_u *ProfileUpdate) SetName(v model.Name) *ProfileUpdate {
+	_u.mutation.SetName(v)
+	return _u
+}
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (_u *ProfileUpdate) SetNillableName(v *model.Name) *ProfileUpdate {
+	if v != nil {
+		_u.SetName(*v)
+	}
 	return _u
 }
 
@@ -132,6 +147,9 @@ func (_u *ProfileUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
+	if value, ok := _u.mutation.Name(); ok {
+		_spec.SetField(profile.FieldName, field.TypeJSON, value)
+	}
 	if value, ok := _u.mutation.DateOfBirth(); ok {
 		_spec.SetField(profile.FieldDateOfBirth, field.TypeString, value)
 	}
@@ -188,6 +206,20 @@ type ProfileUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *ProfileMutation
+}
+
+// SetName sets the "name" field.
+func (_u *ProfileUpdateOne) SetName(v model.Name) *ProfileUpdateOne {
+	_u.mutation.SetName(v)
+	return _u
+}
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (_u *ProfileUpdateOne) SetNillableName(v *model.Name) *ProfileUpdateOne {
+	if v != nil {
+		_u.SetName(*v)
+	}
+	return _u
 }
 
 // SetDateOfBirth sets the "date_of_birth" field.
@@ -322,6 +354,9 @@ func (_u *ProfileUpdateOne) sqlSave(ctx context.Context) (_node *Profile, err er
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.Name(); ok {
+		_spec.SetField(profile.FieldName, field.TypeJSON, value)
 	}
 	if value, ok := _u.mutation.DateOfBirth(); ok {
 		_spec.SetField(profile.FieldDateOfBirth, field.TypeString, value)

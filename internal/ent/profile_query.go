@@ -300,12 +300,12 @@ func (_q *ProfileQuery) WithAccount(opts ...func(*AccountQuery)) *ProfileQuery {
 // Example:
 //
 //	var v []struct {
-//		DateOfBirth string `json:"date_of_birth,omitempty"`
+//		Name model.Name `json:"name"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Profile.Query().
-//		GroupBy(profile.FieldDateOfBirth).
+//		GroupBy(profile.FieldName).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *ProfileQuery) GroupBy(field string, fields ...string) *ProfileGroupBy {
@@ -323,11 +323,11 @@ func (_q *ProfileQuery) GroupBy(field string, fields ...string) *ProfileGroupBy 
 // Example:
 //
 //	var v []struct {
-//		DateOfBirth string `json:"date_of_birth,omitempty"`
+//		Name model.Name `json:"name"`
 //	}
 //
 //	client.Profile.Query().
-//		Select(profile.FieldDateOfBirth).
+//		Select(profile.FieldName).
 //		Scan(ctx, &v)
 func (_q *ProfileQuery) Select(fields ...string) *ProfileSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

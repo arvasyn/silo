@@ -11,7 +11,7 @@ import (
 
 func Validate(c *gin.Context, data interface{}, bind bool) bool {
 	if bind {
-		if err := c.ShouldBind(&data); err != nil {
+		if err := c.ShouldBind(data); err != nil {
 			Error(c, http.StatusBadRequest, ErrBadRequest)
 			return false
 		}

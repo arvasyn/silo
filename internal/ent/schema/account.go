@@ -2,8 +2,10 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"github.com/arvasyn/silo/api/model"
 	"github.com/google/uuid"
 )
 
@@ -19,11 +21,11 @@ func (Account) Fields() []ent.Field {
 			}).
 			Immutable(),
 
-		field.Bool("administrator").
-			Default(false),
 		field.Uint64("flags").
 			Default(0).
 			StructTag(`json:"flags"`),
+		field.JSON("actions_required", []model.ActionRequiredResponse{}).
+			Default([]model.ActionRequiredResponse{}),
 
 		field.String("email"),
 		field.String("email_hash").
@@ -47,6 +49,14 @@ func (Account) Fields() []ent.Field {
 		field.Time("scheduled_deletion_at").
 			Optional().
 			Nillable(),
+	}
+}
+
+func (Account) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		edge.Annotation{
+			StructTag: `json:"with"`,
+		},
 	}
 }
 

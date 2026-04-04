@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/arvasyn/silo/internal/ent/account"
+	"github.com/arvasyn/silo/internal/ent/device"
 	"github.com/arvasyn/silo/internal/ent/session"
 	"github.com/google/uuid"
 )
@@ -85,6 +86,25 @@ func (_c *SessionCreate) SetNillableAccountID(id *uuid.UUID) *SessionCreate {
 // SetAccount sets the "account" edge to the Account entity.
 func (_c *SessionCreate) SetAccount(v *Account) *SessionCreate {
 	return _c.SetAccountID(v.ID)
+}
+
+// SetDeviceID sets the "device" edge to the Device entity by ID.
+func (_c *SessionCreate) SetDeviceID(id string) *SessionCreate {
+	_c.mutation.SetDeviceID(id)
+	return _c
+}
+
+// SetNillableDeviceID sets the "device" edge to the Device entity by ID if the given value is not nil.
+func (_c *SessionCreate) SetNillableDeviceID(id *string) *SessionCreate {
+	if id != nil {
+		_c = _c.SetDeviceID(*id)
+	}
+	return _c
+}
+
+// SetDevice sets the "device" edge to the Device entity.
+func (_c *SessionCreate) SetDevice(v *Device) *SessionCreate {
+	return _c.SetDeviceID(v.ID)
 }
 
 // Mutation returns the SessionMutation object of the builder.
@@ -217,6 +237,23 @@ func (_c *SessionCreate) createSpec() (*Session, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.account_sessions = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.DeviceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: true,
+			Table:   session.DeviceTable,
+			Columns: []string{session.DeviceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(device.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.device_sessions = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

@@ -9,6 +9,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/arvasyn/silo/api/model"
 	"github.com/arvasyn/silo/internal/ent/account"
 	"github.com/arvasyn/silo/internal/ent/profile"
 	"github.com/google/uuid"
@@ -19,6 +20,12 @@ type ProfileCreate struct {
 	config
 	mutation *ProfileMutation
 	hooks    []Hook
+}
+
+// SetName sets the "name" field.
+func (_c *ProfileCreate) SetName(v model.Name) *ProfileCreate {
+	_c.mutation.SetName(v)
+	return _c
 }
 
 // SetDateOfBirth sets the "date_of_birth" field.
@@ -115,6 +122,9 @@ func (_c *ProfileCreate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *ProfileCreate) check() error {
+	if _, ok := _c.mutation.Name(); !ok {
+		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "Profile.name"`)}
+	}
 	if _, ok := _c.mutation.DateOfBirth(); !ok {
 		return &ValidationError{Name: "date_of_birth", err: errors.New(`ent: missing required field "Profile.date_of_birth"`)}
 	}
@@ -155,6 +165,10 @@ func (_c *ProfileCreate) createSpec() (*Profile, *sqlgraph.CreateSpec) {
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
+	}
+	if value, ok := _c.mutation.Name(); ok {
+		_spec.SetField(profile.FieldName, field.TypeJSON, value)
+		_node.Name = value
 	}
 	if value, ok := _c.mutation.DateOfBirth(); ok {
 		_spec.SetField(profile.FieldDateOfBirth, field.TypeString, value)

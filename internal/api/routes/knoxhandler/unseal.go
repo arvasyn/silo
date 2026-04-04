@@ -1,4 +1,4 @@
-package knox
+package knoxhandler
 
 import (
 	"crypto/sha256"
@@ -18,11 +18,12 @@ import (
 // @Tags         knox
 // @Accept       json
 // @Produce      json
-// @Param        request  body      model.ActionKnoxUnseal  true  "The request to tell the server to unseal"
+// @Param        request  body      model.ActionKnoxUnseal  true  "The request to tell the server to unseal knox"
 // @Success      200  {object}  model.SuccessResponse
 // @Failure      400  {object}  response.APIError "Possible codes: BAD_REQUEST (The request sent was invalid)"
 // @Failure      400  {object}  response.ValidatorAPIError "Validation failed for input fields"
-// @Failure      403  {object}  response.APIError "Possible codes: INVALID_TOKEN, INVALID_AES_KEY, INVALID_HMAC_KEY"
+// @Failure      403  {object}  response.APIError "Possible codes: INVALID_TOKEN, KNOX_IS_UNSEALED, INVALID_AES_KEY, INVALID_HMAC_KEY"
+// @Failure      429  {object}  response.APIError "Possible codes: RATELIMIT_EXCEEDED"
 // @Router       /knox/unseal [post]
 func Unseal(c *gin.Context) {
 	var unseal model.ActionKnoxUnseal
@@ -62,6 +63,6 @@ func Unseal(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, model.SuccessResponse{Success: true})
+	response.Success(c)
 	return
 }

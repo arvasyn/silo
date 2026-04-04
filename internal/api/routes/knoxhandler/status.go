@@ -1,4 +1,4 @@
-package knox
+package knoxhandler
 
 import (
 	"github.com/arvasyn/silo/api/model"
@@ -13,6 +13,7 @@ import (
 // @Tags         knox
 // @Produce      json
 // @Success      200  {object}  model.KnoxResponse
+// @Failure      429  {object}  response.APIError "Possible codes: RATELIMIT_EXCEEDED"
 // @Router       /knox/status [get]
 func Status(c *gin.Context) {
 	c.JSON(200, model.KnoxResponse{

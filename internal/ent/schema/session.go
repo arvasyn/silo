@@ -45,5 +45,8 @@ func (Session) Edges() []ent.Edge {
 		edge.From("account", Account.Type).
 			Ref("sessions").
 			Unique(),
+		edge.From("device", Device.Type).
+			Ref("sessions").
+			Unique(),
 	}
 }

@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/arvasyn/silo/internal/ent/account"
+	"github.com/arvasyn/silo/internal/ent/device"
 	"github.com/arvasyn/silo/internal/ent/session"
 	"github.com/google/uuid"
 )
@@ -31,6 +32,7 @@ type Session struct {
 	// The values are being populated by the SessionQuery when eager-loading is set.
 	Edges            SessionEdges `json:"-"`
 	account_sessions *uuid.UUID
+	device_sessions  *string
 	selectValues     sql.SelectValues
 }
 
@@ -38,9 +40,11 @@ type Session struct {
 type SessionEdges struct {
 	// Account holds the value of the account edge.
 	Account *Account `json:"account,omitempty"`
+	// Device holds the value of the device edge.
+	Device *Device `json:"device,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // AccountOrErr returns the Account value or an error if the edge
@@ -52,6 +56,17 @@ func (e SessionEdges) AccountOrErr() (*Account, error) {
 		return nil, &NotFoundError{label: account.Label}
 	}
 	return nil, &NotLoadedError{edge: "account"}
+}
+
+// DeviceOrErr returns the Device value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e SessionEdges) DeviceOrErr() (*Device, error) {
+	if e.Device != nil {
+		return e.Device, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: device.Label}
+	}
+	return nil, &NotLoadedError{edge: "device"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -67,6 +82,8 @@ func (*Session) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullTime)
 		case session.ForeignKeys[0]: // account_sessions
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
+		case session.ForeignKeys[1]: // device_sessions
+			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -119,6 +136,13 @@ func (_m *Session) assignValues(columns []string, values []any) error {
 				_m.account_sessions = new(uuid.UUID)
 				*_m.account_sessions = *value.S.(*uuid.UUID)
 			}
+		case session.ForeignKeys[1]:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field device_sessions", values[i])
+			} else if value.Valid {
+				_m.device_sessions = new(string)
+				*_m.device_sessions = value.String
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -135,6 +159,11 @@ func (_m *Session) Value(name string) (ent.Value, error) {
 // QueryAccount queries the "account" edge of the Session entity.
 func (_m *Session) QueryAccount() *AccountQuery {
 	return NewSessionClient(_m.config).QueryAccount(_m)
+}
+
+// QueryDevice queries the "device" edge of the Session entity.
+func (_m *Session) QueryDevice() *DeviceQuery {
+	return NewSessionClient(_m.config).QueryDevice(_m)
 }
 
 // Update returns a builder for updating this Session.

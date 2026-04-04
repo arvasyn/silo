@@ -11,6 +11,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/arvasyn/silo/api/model"
 	"github.com/arvasyn/silo/internal/ent/account"
 	"github.com/arvasyn/silo/internal/ent/device"
 	"github.com/arvasyn/silo/internal/ent/organization"
@@ -39,35 +40,36 @@ const (
 // AccountMutation represents an operation that mutates the Account nodes in the graph.
 type AccountMutation struct {
 	config
-	op                    Op
-	typ                   string
-	id                    *uuid.UUID
-	administrator         *bool
-	flags                 *uint64
-	addflags              *int64
-	email                 *string
-	email_hash            *string
-	password_hash         *string
-	mfa_enabled           *bool
-	mfa_secret            *string
-	mfa_backup_codes      *string
-	failed_attempts       *int
-	addfailed_attempts    *int
-	scheduled_deletion_at *time.Time
-	clearedFields         map[string]struct{}
-	organization          *uuid.UUID
-	clearedorganization   bool
-	profile               *uuid.UUID
-	clearedprofile        bool
-	sessions              map[string]struct{}
-	removedsessions       map[string]struct{}
-	clearedsessions       bool
-	devices               map[string]struct{}
-	removeddevices        map[string]struct{}
-	cleareddevices        bool
-	done                  bool
-	oldValue              func(context.Context) (*Account, error)
-	predicates            []predicate.Account
+	op                     Op
+	typ                    string
+	id                     *uuid.UUID
+	flags                  *uint64
+	addflags               *int64
+	actions_required       *[]model.ActionRequiredResponse
+	appendactions_required []model.ActionRequiredResponse
+	email                  *string
+	email_hash             *string
+	password_hash          *string
+	mfa_enabled            *bool
+	mfa_secret             *string
+	mfa_backup_codes       *string
+	failed_attempts        *int
+	addfailed_attempts     *int
+	scheduled_deletion_at  *time.Time
+	clearedFields          map[string]struct{}
+	organization           *uuid.UUID
+	clearedorganization    bool
+	profile                *uuid.UUID
+	clearedprofile         bool
+	sessions               map[string]struct{}
+	removedsessions        map[string]struct{}
+	clearedsessions        bool
+	devices                map[string]struct{}
+	removeddevices         map[string]struct{}
+	cleareddevices         bool
+	done                   bool
+	oldValue               func(context.Context) (*Account, error)
+	predicates             []predicate.Account
 }
 
 var _ ent.Mutation = (*AccountMutation)(nil)
@@ -174,42 +176,6 @@ func (m *AccountMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
 	}
 }
 
-// SetAdministrator sets the "administrator" field.
-func (m *AccountMutation) SetAdministrator(b bool) {
-	m.administrator = &b
-}
-
-// Administrator returns the value of the "administrator" field in the mutation.
-func (m *AccountMutation) Administrator() (r bool, exists bool) {
-	v := m.administrator
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAdministrator returns the old "administrator" field's value of the Account entity.
-// If the Account object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccountMutation) OldAdministrator(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAdministrator is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAdministrator requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAdministrator: %w", err)
-	}
-	return oldValue.Administrator, nil
-}
-
-// ResetAdministrator resets all changes to the "administrator" field.
-func (m *AccountMutation) ResetAdministrator() {
-	m.administrator = nil
-}
-
 // SetFlags sets the "flags" field.
 func (m *AccountMutation) SetFlags(u uint64) {
 	m.flags = &u
@@ -264,6 +230,57 @@ func (m *AccountMutation) AddedFlags() (r int64, exists bool) {
 func (m *AccountMutation) ResetFlags() {
 	m.flags = nil
 	m.addflags = nil
+}
+
+// SetActionsRequired sets the "actions_required" field.
+func (m *AccountMutation) SetActionsRequired(mrr []model.ActionRequiredResponse) {
+	m.actions_required = &mrr
+	m.appendactions_required = nil
+}
+
+// ActionsRequired returns the value of the "actions_required" field in the mutation.
+func (m *AccountMutation) ActionsRequired() (r []model.ActionRequiredResponse, exists bool) {
+	v := m.actions_required
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActionsRequired returns the old "actions_required" field's value of the Account entity.
+// If the Account object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountMutation) OldActionsRequired(ctx context.Context) (v []model.ActionRequiredResponse, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActionsRequired is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActionsRequired requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActionsRequired: %w", err)
+	}
+	return oldValue.ActionsRequired, nil
+}
+
+// AppendActionsRequired adds mrr to the "actions_required" field.
+func (m *AccountMutation) AppendActionsRequired(mrr []model.ActionRequiredResponse) {
+	m.appendactions_required = append(m.appendactions_required, mrr...)
+}
+
+// AppendedActionsRequired returns the list of values that were appended to the "actions_required" field in this mutation.
+func (m *AccountMutation) AppendedActionsRequired() ([]model.ActionRequiredResponse, bool) {
+	if len(m.appendactions_required) == 0 {
+		return nil, false
+	}
+	return m.appendactions_required, true
+}
+
+// ResetActionsRequired resets all changes to the "actions_required" field.
+func (m *AccountMutation) ResetActionsRequired() {
+	m.actions_required = nil
+	m.appendactions_required = nil
 }
 
 // SetEmail sets the "email" field.
@@ -834,11 +851,11 @@ func (m *AccountMutation) Type() string {
 // AddedFields().
 func (m *AccountMutation) Fields() []string {
 	fields := make([]string, 0, 10)
-	if m.administrator != nil {
-		fields = append(fields, account.FieldAdministrator)
-	}
 	if m.flags != nil {
 		fields = append(fields, account.FieldFlags)
+	}
+	if m.actions_required != nil {
+		fields = append(fields, account.FieldActionsRequired)
 	}
 	if m.email != nil {
 		fields = append(fields, account.FieldEmail)
@@ -872,10 +889,10 @@ func (m *AccountMutation) Fields() []string {
 // schema.
 func (m *AccountMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case account.FieldAdministrator:
-		return m.Administrator()
 	case account.FieldFlags:
 		return m.Flags()
+	case account.FieldActionsRequired:
+		return m.ActionsRequired()
 	case account.FieldEmail:
 		return m.Email()
 	case account.FieldEmailHash:
@@ -901,10 +918,10 @@ func (m *AccountMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *AccountMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case account.FieldAdministrator:
-		return m.OldAdministrator(ctx)
 	case account.FieldFlags:
 		return m.OldFlags(ctx)
+	case account.FieldActionsRequired:
+		return m.OldActionsRequired(ctx)
 	case account.FieldEmail:
 		return m.OldEmail(ctx)
 	case account.FieldEmailHash:
@@ -930,19 +947,19 @@ func (m *AccountMutation) OldField(ctx context.Context, name string) (ent.Value,
 // type.
 func (m *AccountMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case account.FieldAdministrator:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAdministrator(v)
-		return nil
 	case account.FieldFlags:
 		v, ok := value.(uint64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetFlags(v)
+		return nil
+	case account.FieldActionsRequired:
+		v, ok := value.([]model.ActionRequiredResponse)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActionsRequired(v)
 		return nil
 	case account.FieldEmail:
 		v, ok := value.(string)
@@ -1097,11 +1114,11 @@ func (m *AccountMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *AccountMutation) ResetField(name string) error {
 	switch name {
-	case account.FieldAdministrator:
-		m.ResetAdministrator()
-		return nil
 	case account.FieldFlags:
 		m.ResetFlags()
+		return nil
+	case account.FieldActionsRequired:
+		m.ResetActionsRequired()
 		return nil
 	case account.FieldEmail:
 		m.ResetEmail()
@@ -1294,6 +1311,8 @@ type DeviceMutation struct {
 	clearedorganization bool
 	owner               *uuid.UUID
 	clearedowner        bool
+	sessions            *string
+	clearedsessions     bool
 	done                bool
 	oldValue            func(context.Context) (*Device, error)
 	predicates          []predicate.Device
@@ -1707,6 +1726,45 @@ func (m *DeviceMutation) ResetOwner() {
 	m.clearedowner = false
 }
 
+// SetSessionsID sets the "sessions" edge to the Session entity by id.
+func (m *DeviceMutation) SetSessionsID(id string) {
+	m.sessions = &id
+}
+
+// ClearSessions clears the "sessions" edge to the Session entity.
+func (m *DeviceMutation) ClearSessions() {
+	m.clearedsessions = true
+}
+
+// SessionsCleared reports if the "sessions" edge to the Session entity was cleared.
+func (m *DeviceMutation) SessionsCleared() bool {
+	return m.clearedsessions
+}
+
+// SessionsID returns the "sessions" edge ID in the mutation.
+func (m *DeviceMutation) SessionsID() (id string, exists bool) {
+	if m.sessions != nil {
+		return *m.sessions, true
+	}
+	return
+}
+
+// SessionsIDs returns the "sessions" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// SessionsID instead. It exists only for internal usage by the builders.
+func (m *DeviceMutation) SessionsIDs() (ids []string) {
+	if id := m.sessions; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetSessions resets all changes to the "sessions" edge.
+func (m *DeviceMutation) ResetSessions() {
+	m.sessions = nil
+	m.clearedsessions = false
+}
+
 // Where appends a list predicates to the DeviceMutation builder.
 func (m *DeviceMutation) Where(ps ...predicate.Device) {
 	m.predicates = append(m.predicates, ps...)
@@ -1938,12 +1996,15 @@ func (m *DeviceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *DeviceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.organization != nil {
 		edges = append(edges, device.EdgeOrganization)
 	}
 	if m.owner != nil {
 		edges = append(edges, device.EdgeOwner)
+	}
+	if m.sessions != nil {
+		edges = append(edges, device.EdgeSessions)
 	}
 	return edges
 }
@@ -1960,13 +2021,17 @@ func (m *DeviceMutation) AddedIDs(name string) []ent.Value {
 		if id := m.owner; id != nil {
 			return []ent.Value{*id}
 		}
+	case device.EdgeSessions:
+		if id := m.sessions; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *DeviceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	return edges
 }
 
@@ -1978,12 +2043,15 @@ func (m *DeviceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *DeviceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedorganization {
 		edges = append(edges, device.EdgeOrganization)
 	}
 	if m.clearedowner {
 		edges = append(edges, device.EdgeOwner)
+	}
+	if m.clearedsessions {
+		edges = append(edges, device.EdgeSessions)
 	}
 	return edges
 }
@@ -1996,6 +2064,8 @@ func (m *DeviceMutation) EdgeCleared(name string) bool {
 		return m.clearedorganization
 	case device.EdgeOwner:
 		return m.clearedowner
+	case device.EdgeSessions:
+		return m.clearedsessions
 	}
 	return false
 }
@@ -2010,6 +2080,9 @@ func (m *DeviceMutation) ClearEdge(name string) error {
 	case device.EdgeOwner:
 		m.ClearOwner()
 		return nil
+	case device.EdgeSessions:
+		m.ClearSessions()
+		return nil
 	}
 	return fmt.Errorf("unknown Device unique edge %s", name)
 }
@@ -2023,6 +2096,9 @@ func (m *DeviceMutation) ResetEdge(name string) error {
 		return nil
 	case device.EdgeOwner:
 		m.ResetOwner()
+		return nil
+	case device.EdgeSessions:
+		m.ResetSessions()
 		return nil
 	}
 	return fmt.Errorf("unknown Device edge %s", name)
@@ -2886,6 +2962,7 @@ type ProfileMutation struct {
 	op             Op
 	typ            string
 	id             *uuid.UUID
+	name           *model.Name
 	date_of_birth  *string
 	avatar         *string
 	clearedFields  map[string]struct{}
@@ -2998,6 +3075,42 @@ func (m *ProfileMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
+}
+
+// SetName sets the "name" field.
+func (m *ProfileMutation) SetName(value model.Name) {
+	m.name = &value
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *ProfileMutation) Name() (r model.Name, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the Profile entity.
+// If the Profile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProfileMutation) OldName(ctx context.Context) (v model.Name, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *ProfileMutation) ResetName() {
+	m.name = nil
 }
 
 // SetDateOfBirth sets the "date_of_birth" field.
@@ -3158,7 +3271,10 @@ func (m *ProfileMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ProfileMutation) Fields() []string {
-	fields := make([]string, 0, 2)
+	fields := make([]string, 0, 3)
+	if m.name != nil {
+		fields = append(fields, profile.FieldName)
+	}
 	if m.date_of_birth != nil {
 		fields = append(fields, profile.FieldDateOfBirth)
 	}
@@ -3173,6 +3289,8 @@ func (m *ProfileMutation) Fields() []string {
 // schema.
 func (m *ProfileMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case profile.FieldName:
+		return m.Name()
 	case profile.FieldDateOfBirth:
 		return m.DateOfBirth()
 	case profile.FieldAvatar:
@@ -3186,6 +3304,8 @@ func (m *ProfileMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *ProfileMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case profile.FieldName:
+		return m.OldName(ctx)
 	case profile.FieldDateOfBirth:
 		return m.OldDateOfBirth(ctx)
 	case profile.FieldAvatar:
@@ -3199,6 +3319,13 @@ func (m *ProfileMutation) OldField(ctx context.Context, name string) (ent.Value,
 // type.
 func (m *ProfileMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case profile.FieldName:
+		v, ok := value.(model.Name)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
 	case profile.FieldDateOfBirth:
 		v, ok := value.(string)
 		if !ok {
@@ -3271,6 +3398,9 @@ func (m *ProfileMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *ProfileMutation) ResetField(name string) error {
 	switch name {
+	case profile.FieldName:
+		m.ResetName()
+		return nil
 	case profile.FieldDateOfBirth:
 		m.ResetDateOfBirth()
 		return nil
@@ -3368,6 +3498,8 @@ type SessionMutation struct {
 	clearedFields  map[string]struct{}
 	account        *uuid.UUID
 	clearedaccount bool
+	device         *string
+	cleareddevice  bool
 	done           bool
 	oldValue       func(context.Context) (*Session, error)
 	predicates     []predicate.Session
@@ -3660,6 +3792,45 @@ func (m *SessionMutation) ResetAccount() {
 	m.clearedaccount = false
 }
 
+// SetDeviceID sets the "device" edge to the Device entity by id.
+func (m *SessionMutation) SetDeviceID(id string) {
+	m.device = &id
+}
+
+// ClearDevice clears the "device" edge to the Device entity.
+func (m *SessionMutation) ClearDevice() {
+	m.cleareddevice = true
+}
+
+// DeviceCleared reports if the "device" edge to the Device entity was cleared.
+func (m *SessionMutation) DeviceCleared() bool {
+	return m.cleareddevice
+}
+
+// DeviceID returns the "device" edge ID in the mutation.
+func (m *SessionMutation) DeviceID() (id string, exists bool) {
+	if m.device != nil {
+		return *m.device, true
+	}
+	return
+}
+
+// DeviceIDs returns the "device" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// DeviceID instead. It exists only for internal usage by the builders.
+func (m *SessionMutation) DeviceIDs() (ids []string) {
+	if id := m.device; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetDevice resets all changes to the "device" edge.
+func (m *SessionMutation) ResetDevice() {
+	m.device = nil
+	m.cleareddevice = false
+}
+
 // Where appends a list predicates to the SessionMutation builder.
 func (m *SessionMutation) Where(ps ...predicate.Session) {
 	m.predicates = append(m.predicates, ps...)
@@ -3844,9 +4015,12 @@ func (m *SessionMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *SessionMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.account != nil {
 		edges = append(edges, session.EdgeAccount)
+	}
+	if m.device != nil {
+		edges = append(edges, session.EdgeDevice)
 	}
 	return edges
 }
@@ -3859,13 +4033,17 @@ func (m *SessionMutation) AddedIDs(name string) []ent.Value {
 		if id := m.account; id != nil {
 			return []ent.Value{*id}
 		}
+	case session.EdgeDevice:
+		if id := m.device; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *SessionMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	return edges
 }
 
@@ -3877,9 +4055,12 @@ func (m *SessionMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *SessionMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.clearedaccount {
 		edges = append(edges, session.EdgeAccount)
+	}
+	if m.cleareddevice {
+		edges = append(edges, session.EdgeDevice)
 	}
 	return edges
 }
@@ -3890,6 +4071,8 @@ func (m *SessionMutation) EdgeCleared(name string) bool {
 	switch name {
 	case session.EdgeAccount:
 		return m.clearedaccount
+	case session.EdgeDevice:
+		return m.cleareddevice
 	}
 	return false
 }
@@ -3901,6 +4084,9 @@ func (m *SessionMutation) ClearEdge(name string) error {
 	case session.EdgeAccount:
 		m.ClearAccount()
 		return nil
+	case session.EdgeDevice:
+		m.ClearDevice()
+		return nil
 	}
 	return fmt.Errorf("unknown Session unique edge %s", name)
 }
@@ -3911,6 +4097,9 @@ func (m *SessionMutation) ResetEdge(name string) error {
 	switch name {
 	case session.EdgeAccount:
 		m.ResetAccount()
+		return nil
+	case session.EdgeDevice:
+		m.ResetDevice()
 		return nil
 	}
 	return fmt.Errorf("unknown Session edge %s", name)

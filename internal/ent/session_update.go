@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/arvasyn/silo/internal/ent/account"
+	"github.com/arvasyn/silo/internal/ent/device"
 	"github.com/arvasyn/silo/internal/ent/predicate"
 	"github.com/arvasyn/silo/internal/ent/session"
 	"github.com/google/uuid"
@@ -77,6 +78,25 @@ func (_u *SessionUpdate) SetAccount(v *Account) *SessionUpdate {
 	return _u.SetAccountID(v.ID)
 }
 
+// SetDeviceID sets the "device" edge to the Device entity by ID.
+func (_u *SessionUpdate) SetDeviceID(id string) *SessionUpdate {
+	_u.mutation.SetDeviceID(id)
+	return _u
+}
+
+// SetNillableDeviceID sets the "device" edge to the Device entity by ID if the given value is not nil.
+func (_u *SessionUpdate) SetNillableDeviceID(id *string) *SessionUpdate {
+	if id != nil {
+		_u = _u.SetDeviceID(*id)
+	}
+	return _u
+}
+
+// SetDevice sets the "device" edge to the Device entity.
+func (_u *SessionUpdate) SetDevice(v *Device) *SessionUpdate {
+	return _u.SetDeviceID(v.ID)
+}
+
 // Mutation returns the SessionMutation object of the builder.
 func (_u *SessionUpdate) Mutation() *SessionMutation {
 	return _u.mutation
@@ -85,6 +105,12 @@ func (_u *SessionUpdate) Mutation() *SessionMutation {
 // ClearAccount clears the "account" edge to the Account entity.
 func (_u *SessionUpdate) ClearAccount() *SessionUpdate {
 	_u.mutation.ClearAccount()
+	return _u
+}
+
+// ClearDevice clears the "device" edge to the Device entity.
+func (_u *SessionUpdate) ClearDevice() *SessionUpdate {
+	_u.mutation.ClearDevice()
 	return _u
 }
 
@@ -159,6 +185,35 @@ func (_u *SessionUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.DeviceCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: true,
+			Table:   session.DeviceTable,
+			Columns: []string{session.DeviceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(device.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DeviceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: true,
+			Table:   session.DeviceTable,
+			Columns: []string{session.DeviceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(device.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{session.Label}
@@ -226,6 +281,25 @@ func (_u *SessionUpdateOne) SetAccount(v *Account) *SessionUpdateOne {
 	return _u.SetAccountID(v.ID)
 }
 
+// SetDeviceID sets the "device" edge to the Device entity by ID.
+func (_u *SessionUpdateOne) SetDeviceID(id string) *SessionUpdateOne {
+	_u.mutation.SetDeviceID(id)
+	return _u
+}
+
+// SetNillableDeviceID sets the "device" edge to the Device entity by ID if the given value is not nil.
+func (_u *SessionUpdateOne) SetNillableDeviceID(id *string) *SessionUpdateOne {
+	if id != nil {
+		_u = _u.SetDeviceID(*id)
+	}
+	return _u
+}
+
+// SetDevice sets the "device" edge to the Device entity.
+func (_u *SessionUpdateOne) SetDevice(v *Device) *SessionUpdateOne {
+	return _u.SetDeviceID(v.ID)
+}
+
 // Mutation returns the SessionMutation object of the builder.
 func (_u *SessionUpdateOne) Mutation() *SessionMutation {
 	return _u.mutation
@@ -234,6 +308,12 @@ func (_u *SessionUpdateOne) Mutation() *SessionMutation {
 // ClearAccount clears the "account" edge to the Account entity.
 func (_u *SessionUpdateOne) ClearAccount() *SessionUpdateOne {
 	_u.mutation.ClearAccount()
+	return _u
+}
+
+// ClearDevice clears the "device" edge to the Device entity.
+func (_u *SessionUpdateOne) ClearDevice() *SessionUpdateOne {
+	_u.mutation.ClearDevice()
 	return _u
 }
 
@@ -331,6 +411,35 @@ func (_u *SessionUpdateOne) sqlSave(ctx context.Context) (_node *Session, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(account.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.DeviceCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: true,
+			Table:   session.DeviceTable,
+			Columns: []string{session.DeviceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(device.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DeviceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: true,
+			Table:   session.DeviceTable,
+			Columns: []string{session.DeviceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(device.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

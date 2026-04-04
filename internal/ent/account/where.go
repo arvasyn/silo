@@ -56,11 +56,6 @@ func IDLTE(id uuid.UUID) predicate.Account {
 	return predicate.Account(sql.FieldLTE(FieldID, id))
 }
 
-// Administrator applies equality check predicate on the "administrator" field. It's identical to AdministratorEQ.
-func Administrator(v bool) predicate.Account {
-	return predicate.Account(sql.FieldEQ(FieldAdministrator, v))
-}
-
 // Flags applies equality check predicate on the "flags" field. It's identical to FlagsEQ.
 func Flags(v uint64) predicate.Account {
 	return predicate.Account(sql.FieldEQ(FieldFlags, v))
@@ -104,16 +99,6 @@ func FailedAttempts(v int) predicate.Account {
 // ScheduledDeletionAt applies equality check predicate on the "scheduled_deletion_at" field. It's identical to ScheduledDeletionAtEQ.
 func ScheduledDeletionAt(v time.Time) predicate.Account {
 	return predicate.Account(sql.FieldEQ(FieldScheduledDeletionAt, v))
-}
-
-// AdministratorEQ applies the EQ predicate on the "administrator" field.
-func AdministratorEQ(v bool) predicate.Account {
-	return predicate.Account(sql.FieldEQ(FieldAdministrator, v))
-}
-
-// AdministratorNEQ applies the NEQ predicate on the "administrator" field.
-func AdministratorNEQ(v bool) predicate.Account {
-	return predicate.Account(sql.FieldNEQ(FieldAdministrator, v))
 }
 
 // FlagsEQ applies the EQ predicate on the "flags" field.

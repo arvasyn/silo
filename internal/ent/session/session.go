@@ -24,8 +24,12 @@ const (
 	FieldCreatedAt = "created_at"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
+	// EdgeDevice holds the string denoting the device edge name in mutations.
+	EdgeDevice = "device"
 	// AccountFieldID holds the string denoting the ID field of the Account.
 	AccountFieldID = "id"
+	// DeviceFieldID holds the string denoting the ID field of the Device.
+	DeviceFieldID = "serial_number"
 	// Table holds the table name of the session in the database.
 	Table = "sessions"
 	// AccountTable is the table that holds the account relation/edge.
@@ -35,6 +39,13 @@ const (
 	AccountInverseTable = "accounts"
 	// AccountColumn is the table column denoting the account relation/edge.
 	AccountColumn = "account_sessions"
+	// DeviceTable is the table that holds the device relation/edge.
+	DeviceTable = "sessions"
+	// DeviceInverseTable is the table name for the Device entity.
+	// It exists in this package in order to avoid circular dependency with the "device" package.
+	DeviceInverseTable = "devices"
+	// DeviceColumn is the table column denoting the device relation/edge.
+	DeviceColumn = "device_sessions"
 )
 
 // Columns holds all SQL columns for session fields.
@@ -50,6 +61,7 @@ var Columns = []string{
 // table and are not defined as standalone fields in the schema.
 var ForeignKeys = []string{
 	"account_sessions",
+	"device_sessions",
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -110,10 +122,24 @@ func ByAccountField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newAccountStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByDeviceField orders the results by device field.
+func ByDeviceField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newDeviceStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newAccountStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(AccountInverseTable, AccountFieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, AccountTable, AccountColumn),
+	)
+}
+func newDeviceStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(DeviceInverseTable, DeviceFieldID),
+		sqlgraph.Edge(sqlgraph.O2O, true, DeviceTable, DeviceColumn),
 	)
 }

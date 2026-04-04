@@ -4,42 +4,19 @@
         "contact": {}
     },
     "paths": {
-        "/knox/status": {
-            "get": {
-                "description": "get knox status",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "knox"
-                ],
-                "summary": "Get KnoxResponse status on if AES or HMAC is available",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/model.KnoxResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/knox/unseal": {
+        "/knox/seal": {
             "post": {
-                "description": "Unseal knox using provided keys and tokens.",
-                "consumes": [
-                    "application/json"
-                ],
+                "description": "Unseal knox",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "knox"
                 ],
-                "summary": "Unseal knox with specific keys",
+                "summary": "Seal knox",
                 "parameters": [
                     {
-                        "description": "The request to tell the server to unseal",
+                        "description": "The request to tell the server to seal knox",
                         "name": "request",
                         "in": "body",
                         "required": true,
@@ -62,7 +39,91 @@
                         }
                     },
                     "403": {
-                        "description": "Possible codes: INVALID_TOKEN, INVALID_AES_KEY, INVALID_HMAC_KEY",
+                        "description": "Possible codes: INVALID_TOKEN, KNOX_IS_SEALED",
+                        "schema": {
+                            "$ref": "#/definitions/response.APIError"
+                        }
+                    },
+                    "429": {
+                        "description": "Possible codes: RATELIMIT_EXCEEDED",
+                        "schema": {
+                            "$ref": "#/definitions/response.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/knox/status": {
+            "get": {
+                "description": "get knox status",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "knox"
+                ],
+                "summary": "Get KnoxResponse status on if AES or HMAC is available",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/model.KnoxResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Possible codes: RATELIMIT_EXCEEDED",
+                        "schema": {
+                            "$ref": "#/definitions/response.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/knox/unseal": {
+            "post": {
+                "description": "Unseal knox using provided keys and tokens.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "knox"
+                ],
+                "summary": "Unseal knox with specific keys",
+                "parameters": [
+                    {
+                        "description": "The request to tell the server to unseal knox",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/model.ActionKnoxUnseal"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/model.SuccessResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed for input fields",
+                        "schema": {
+                            "$ref": "#/definitions/response.ValidatorAPIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Possible codes: INVALID_TOKEN, KNOX_IS_UNSEALED, INVALID_AES_KEY, INVALID_HMAC_KEY",
+                        "schema": {
+                            "$ref": "#/definitions/response.APIError"
+                        }
+                    },
+                    "429": {
+                        "description": "Possible codes: RATELIMIT_EXCEEDED",
                         "schema": {
                             "$ref": "#/definitions/response.APIError"
                         }
@@ -80,11 +141,313 @@
                     "v1"
                 ],
                 "summary": "Ping Pong",
-                "responses": {}
+                "responses": {
+                    "500": {
+                        "description": "Possible codes: KNOX_IS_SEALED",
+                        "schema": {
+                            "$ref": "#/definitions/response.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/user/create": {
+            "get": {
+                "description": "Create a user account",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "v1 user"
+                ],
+                "summary": "Create a user account",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ent.Account"
+                        }
+                    },
+                    "400": {
+                        "description": "Possible codes: USER_ALREADY_EXISTS",
+                        "schema": {
+                            "$ref": "#/definitions/response.APIError"
+                        }
+                    },
+                    "500": {
+                        "description": "Possible codes: KNOX_IS_SEALED, USER_CREATION_FAILED",
+                        "schema": {
+                            "$ref": "#/definitions/response.APIError"
+                        }
+                    }
+                }
             }
         }
     },
     "definitions": {
+        "device.ManagementMode": {
+            "type": "string",
+            "enum": [
+                "personal",
+                "personal",
+                "supervised"
+            ],
+            "x-enum-varnames": [
+                "DefaultManagementMode",
+                "ManagementModePersonal",
+                "ManagementModeSupervised"
+            ]
+        },
+        "ent.Account": {
+            "type": "object",
+            "properties": {
+                "actions_required": {
+                    "description": "ActionsRequired holds the value of the \"actions_required\" field.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.ActionRequiredResponse"
+                    }
+                },
+                "edges": {
+                    "description": "Edges holds the relations/edges for other nodes in the graph.\nThe values are being populated by the AccountQuery when eager-loading is set.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ent.AccountEdges"
+                        }
+                    ]
+                },
+                "email": {
+                    "description": "Email holds the value of the \"email\" field.",
+                    "type": "string"
+                },
+                "failed_attempts": {
+                    "description": "FailedAttempts holds the value of the \"failed_attempts\" field.",
+                    "type": "integer"
+                },
+                "flags": {
+                    "description": "Flags holds the value of the \"flags\" field.",
+                    "type": "integer"
+                },
+                "id": {
+                    "description": "ID of the ent.",
+                    "type": "string"
+                },
+                "mfa_enabled": {
+                    "description": "MfaEnabled holds the value of the \"mfa_enabled\" field.",
+                    "type": "boolean"
+                },
+                "scheduled_deletion_at": {
+                    "description": "ScheduledDeletionAt holds the value of the \"scheduled_deletion_at\" field.",
+                    "type": "string"
+                }
+            }
+        },
+        "ent.AccountEdges": {
+            "type": "object",
+            "properties": {
+                "devices": {
+                    "description": "Devices holds the value of the devices edge.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ent.Device"
+                    }
+                },
+                "organization": {
+                    "description": "Organization holds the value of the organization edge.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ent.Organization"
+                        }
+                    ]
+                },
+                "profile": {
+                    "description": "Profile holds the value of the profile edge.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ent.Profile"
+                        }
+                    ]
+                },
+                "sessions": {
+                    "description": "Sessions holds the value of the sessions edge.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ent.Session"
+                    }
+                }
+            }
+        },
+        "ent.Device": {
+            "type": "object",
+            "properties": {
+                "flags": {
+                    "description": "Flags holds the value of the \"flags\" field.",
+                    "type": "integer"
+                },
+                "last_seen_at": {
+                    "description": "LastSeenAt holds the value of the \"last_seen_at\" field.",
+                    "type": "string"
+                },
+                "management_mode": {
+                    "description": "ManagementMode holds the value of the \"management_mode\" field.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/device.ManagementMode"
+                        }
+                    ]
+                },
+                "model": {
+                    "description": "Model holds the value of the \"model\" field.",
+                    "type": "string"
+                },
+                "os": {
+                    "description": "Os holds the value of the \"os\" field.",
+                    "type": "string"
+                },
+                "serial_number": {
+                    "description": "ID of the ent.",
+                    "type": "string"
+                }
+            }
+        },
+        "ent.Organization": {
+            "type": "object",
+            "properties": {
+                "administrators": {
+                    "description": "Administrators holds the value of the \"administrators\" field.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "description": {
+                    "description": "Description holds the value of the \"description\" field.",
+                    "type": "string"
+                },
+                "edges": {
+                    "description": "Edges holds the relations/edges for other nodes in the graph.\nThe values are being populated by the OrganizationQuery when eager-loading is set.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ent.OrganizationEdges"
+                        }
+                    ]
+                },
+                "flags": {
+                    "description": "Flags holds the value of the \"flags\" field.",
+                    "type": "integer"
+                },
+                "id": {
+                    "description": "ID of the ent.",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Name holds the value of the \"name\" field.",
+                    "type": "string"
+                },
+                "slug": {
+                    "description": "Slug holds the value of the \"slug\" field.",
+                    "type": "string"
+                },
+                "type": {
+                    "description": "Type holds the value of the \"type\" field.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/organization.Type"
+                        }
+                    ]
+                }
+            }
+        },
+        "ent.OrganizationEdges": {
+            "type": "object",
+            "properties": {
+                "devices": {
+                    "description": "Devices holds the value of the devices edge.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ent.Device"
+                    }
+                },
+                "members": {
+                    "description": "Members holds the value of the members edge.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ent.Account"
+                    }
+                }
+            }
+        },
+        "ent.Profile": {
+            "type": "object",
+            "properties": {
+                "avatar": {
+                    "description": "Avatar holds the value of the \"avatar\" field.",
+                    "type": "string"
+                },
+                "date_of_birth": {
+                    "description": "DateOfBirth holds the value of the \"date_of_birth\" field.",
+                    "type": "string"
+                },
+                "edges": {
+                    "description": "Edges holds the relations/edges for other nodes in the graph.\nThe values are being populated by the ProfileQuery when eager-loading is set.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ent.ProfileEdges"
+                        }
+                    ]
+                },
+                "id": {
+                    "description": "ID of the ent.",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Name holds the value of the \"name\" field.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/model.Name"
+                        }
+                    ]
+                }
+            }
+        },
+        "ent.ProfileEdges": {
+            "type": "object",
+            "properties": {
+                "account": {
+                    "description": "Account holds the value of the account edge.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ent.Account"
+                        }
+                    ]
+                }
+            }
+        },
+        "ent.Session": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "description": "CreatedAt holds the value of the \"created_at\" field.",
+                    "type": "string"
+                },
+                "expires_at": {
+                    "description": "ExpiresAt holds the value of the \"expires_at\" field.",
+                    "type": "string"
+                },
+                "is_active": {
+                    "description": "IsActive holds the value of the \"is_active\" field.",
+                    "type": "boolean"
+                },
+                "last_used_at": {
+                    "description": "LastUsedAt holds the value of the \"last_used_at\" field.",
+                    "type": "string"
+                },
+                "token": {
+                    "description": "ID of the ent.",
+                    "type": "string"
+                }
+            }
+        },
         "model.ActionKnoxUnseal": {
             "type": "object",
             "required": [
@@ -108,6 +471,19 @@
                 }
             }
         },
+        "model.ActionRequiredResponse": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "description": "The action like CHANGE_PASSWORD, or ENABLE_MFA",
+                    "type": "string"
+                },
+                "reason": {
+                    "description": "e.g. ENABLE_MFA is required because you are staff",
+                    "type": "string"
+                }
+            }
+        },
         "model.KnoxResponse": {
             "type": "object",
             "properties": {
@@ -119,6 +495,31 @@
                 },
                 "version": {
                     "type": "string"
+                }
+            }
+        },
+        "model.Name": {
+            "type": "object",
+            "required": [
+                "display",
+                "first",
+                "last"
+            ],
+            "properties": {
+                "display": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1
+                },
+                "first": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1
+                },
+                "last": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1
                 }
             }
         },
@@ -143,6 +544,19 @@
                     "type": "boolean"
                 }
             }
+        },
+        "organization.Type": {
+            "type": "string",
+            "enum": [
+                "personal",
+                "personal",
+                "enterprise"
+            ],
+            "x-enum-varnames": [
+                "DefaultType",
+                "TypePersonal",
+                "TypeEnterprise"
+            ]
         },
         "response.APIError": {
             "description": "# API Error Codes\n\n| Code                  | Description                                                        |\n|---------------------- |--------------------------------------------------------------------|\n| BAD_REQUEST           | The request sent was invalid or malformed.                         |\n| KNOX_IS_SEALED        | The server is currently sealed/locked and cannot process requests. |\n| KNOX_INVALID_TOKEN    | The provided administrator token is incorrect or expired.          |\n| KNOX_INVALID_AES_KEY  | The provided AES key does not meet requirements or is invalid.     |\n| KNOX_INVALID_HMAC_KEY | The provided HMAC key does not meet requirements or is invalid.    |\n",

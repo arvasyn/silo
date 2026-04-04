@@ -5,7 +5,10 @@ import (
 	"log"
 	"os"
 
+	_ "github.com/arvasyn/silo/internal/ent/runtime"
+
 	"github.com/arvasyn/silo/internal/api"
+	"github.com/arvasyn/silo/internal/ent"
 	"github.com/arvasyn/silo/internal/middleware"
 	"github.com/gin-gonic/gin"
 	"github.com/swaggo/files"
@@ -20,8 +23,16 @@ import (
 
 // @license.name  Apache 2.0
 // @license.url   http://www.apache.org/licenses/LICENSE-2.0.html
+
+// @Description Possible error codes:
 func Serve() {
 	SetupLogger()
+
+	err := ent.Connect()
+	if err != nil {
+		log.Fatal(err)
+		return
+	}
 
 	r := gin.Default()
 	r.Use(middleware.Knox())

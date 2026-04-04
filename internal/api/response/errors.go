@@ -28,4 +28,12 @@ var (
 		Code:    "KNOX_INVALID_HMAC_KEY",
 		Message: "The provided hmac key is not valid.",
 	}
+	ErrUserCreationFailed = APIError{
+		Code:    "USER_CREATION_FAILED",
+		Message: "User creation failed. Please try again later.",
+	}
+	ErrUserAlreadyExists = APIError{
+		Code:    "USER_ALREADY_EXISTS",
+		Message: "User already exists.",
+	}
 )

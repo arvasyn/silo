@@ -3,12 +3,14 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/arvasyn/silo/api/model"
 	"github.com/arvasyn/silo/internal/ent/account"
 	"github.com/arvasyn/silo/internal/ent/organization"
 	"github.com/arvasyn/silo/internal/ent/profile"
@@ -20,10 +22,10 @@ type Account struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
-	// Administrator holds the value of the "administrator" field.
-	Administrator bool `json:"administrator,omitempty"`
 	// Flags holds the value of the "flags" field.
 	Flags uint64 `json:"flags"`
+	// ActionsRequired holds the value of the "actions_required" field.
+	ActionsRequired []model.ActionRequiredResponse `json:"actions_required,omitempty"`
 	// Email holds the value of the "email" field.
 	Email string `json:"email,omitempty"`
 	// EmailHash holds the value of the "email_hash" field.
@@ -42,7 +44,7 @@ type Account struct {
 	ScheduledDeletionAt *time.Time `json:"scheduled_deletion_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the AccountQuery when eager-loading is set.
-	Edges                AccountEdges `json:"edges"`
+	Edges                AccountEdges `json:"with"`
 	organization_members *uuid.UUID
 	selectValues         sql.SelectValues
 }
@@ -107,7 +109,9 @@ func (*Account) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case account.FieldAdministrator, account.FieldMfaEnabled:
+		case account.FieldActionsRequired:
+			values[i] = new([]byte)
+		case account.FieldMfaEnabled:
 			values[i] = new(sql.NullBool)
 		case account.FieldFlags, account.FieldFailedAttempts:
 			values[i] = new(sql.NullInt64)
@@ -140,17 +144,19 @@ func (_m *Account) assignValues(columns []string, values []any) error {
 			} else if value != nil {
 				_m.ID = *value
 			}
-		case account.FieldAdministrator:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field administrator", values[i])
-			} else if value.Valid {
-				_m.Administrator = value.Bool
-			}
 		case account.FieldFlags:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field flags", values[i])
 			} else if value.Valid {
 				_m.Flags = uint64(value.Int64)
+			}
+		case account.FieldActionsRequired:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field actions_required", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.ActionsRequired); err != nil {
+					return fmt.Errorf("unmarshal field actions_required: %w", err)
+				}
 			}
 		case account.FieldEmail:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -264,11 +270,11 @@ func (_m *Account) String() string {
 	var builder strings.Builder
 	builder.WriteString("Account(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("administrator=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Administrator))
-	builder.WriteString(", ")
 	builder.WriteString("flags=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Flags))
+	builder.WriteString(", ")
+	builder.WriteString("actions_required=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ActionsRequired))
 	builder.WriteString(", ")
 	builder.WriteString("email=")
 	builder.WriteString(_m.Email)

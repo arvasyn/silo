@@ -14,6 +14,8 @@ const (
 	Label = "profile"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
+	// FieldName holds the string denoting the name field in the database.
+	FieldName = "name"
 	// FieldDateOfBirth holds the string denoting the date_of_birth field in the database.
 	FieldDateOfBirth = "date_of_birth"
 	// FieldAvatar holds the string denoting the avatar field in the database.
@@ -34,6 +36,7 @@ const (
 // Columns holds all SQL columns for profile fields.
 var Columns = []string{
 	FieldID,
+	FieldName,
 	FieldDateOfBirth,
 	FieldAvatar,
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/arvasyn/silo/internal/ent/account"
 	"github.com/arvasyn/silo/internal/ent/device"
 	"github.com/arvasyn/silo/internal/ent/organization"
+	"github.com/arvasyn/silo/internal/ent/session"
 	"github.com/google/uuid"
 )
 
@@ -44,9 +45,11 @@ type DeviceEdges struct {
 	Organization *Organization `json:"organization,omitempty"`
 	// Owner holds the value of the owner edge.
 	Owner *Account `json:"owner,omitempty"`
+	// Sessions holds the value of the sessions edge.
+	Sessions *Session `json:"sessions,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // OrganizationOrErr returns the Organization value or an error if the edge
@@ -69,6 +72,17 @@ func (e DeviceEdges) OwnerOrErr() (*Account, error) {
 		return nil, &NotFoundError{label: account.Label}
 	}
 	return nil, &NotLoadedError{edge: "owner"}
+}
+
+// SessionsOrErr returns the Sessions value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e DeviceEdges) SessionsOrErr() (*Session, error) {
+	if e.Sessions != nil {
+		return e.Sessions, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: session.Label}
+	}
+	return nil, &NotLoadedError{edge: "sessions"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -173,6 +187,11 @@ func (_m *Device) QueryOrganization() *OrganizationQuery {
 // QueryOwner queries the "owner" edge of the Device entity.
 func (_m *Device) QueryOwner() *AccountQuery {
 	return NewDeviceClient(_m.config).QueryOwner(_m)
+}
+
+// QuerySessions queries the "sessions" edge of the Device entity.
+func (_m *Device) QuerySessions() *SessionQuery {
+	return NewDeviceClient(_m.config).QuerySessions(_m)
 }
 
 // Update returns a builder for updating this Device.

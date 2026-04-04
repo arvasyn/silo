@@ -4,8 +4,10 @@ import (
 	"context"
 
 	"entgo.io/ent"
+	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"github.com/arvasyn/silo/api/model"
 	gen "github.com/arvasyn/silo/internal/ent"
 	"github.com/arvasyn/silo/internal/ent/hook"
 	"github.com/arvasyn/silo/internal/services/knox"
@@ -22,10 +24,23 @@ func (Profile) Fields() []ent.Field {
 			Default(func() uuid.UUID {
 				return uuid.Must(uuid.NewV7())
 			}).
-			Immutable(),
+			Immutable().
+			StructTag(`json:"-"`),
 
-		field.String("date_of_birth"),
-		field.String("avatar").Optional(),
+		field.JSON("name", model.Name{}).
+			StructTag(`json:"name"`),
+		field.String("date_of_birth").
+			StructTag(`json:"date_of_birth"`),
+		field.String("avatar").Optional().
+			StructTag(`json:"avatar"`),
+	}
+}
+
+func (Profile) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		edge.Annotation{
+			StructTag: `json:"-"`,
+		},
 	}
 }
 

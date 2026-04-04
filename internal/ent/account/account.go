@@ -5,6 +5,7 @@ package account
 import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/arvasyn/silo/api/model"
 	"github.com/google/uuid"
 )
 
@@ -13,10 +14,10 @@ const (
 	Label = "account"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
-	// FieldAdministrator holds the string denoting the administrator field in the database.
-	FieldAdministrator = "administrator"
 	// FieldFlags holds the string denoting the flags field in the database.
 	FieldFlags = "flags"
+	// FieldActionsRequired holds the string denoting the actions_required field in the database.
+	FieldActionsRequired = "actions_required"
 	// FieldEmail holds the string denoting the email field in the database.
 	FieldEmail = "email"
 	// FieldEmailHash holds the string denoting the email_hash field in the database.
@@ -80,8 +81,8 @@ const (
 // Columns holds all SQL columns for account fields.
 var Columns = []string{
 	FieldID,
-	FieldAdministrator,
 	FieldFlags,
+	FieldActionsRequired,
 	FieldEmail,
 	FieldEmailHash,
 	FieldPasswordHash,
@@ -114,10 +115,10 @@ func ValidColumn(column string) bool {
 }
 
 var (
-	// DefaultAdministrator holds the default value on creation for the "administrator" field.
-	DefaultAdministrator bool
 	// DefaultFlags holds the default value on creation for the "flags" field.
 	DefaultFlags uint64
+	// DefaultActionsRequired holds the default value on creation for the "actions_required" field.
+	DefaultActionsRequired []model.ActionRequiredResponse
 	// DefaultMfaEnabled holds the default value on creation for the "mfa_enabled" field.
 	DefaultMfaEnabled bool
 	// DefaultFailedAttempts holds the default value on creation for the "failed_attempts" field.
@@ -132,11 +133,6 @@ type OrderOption func(*sql.Selector)
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
-}
-
-// ByAdministrator orders the results by the administrator field.
-func ByAdministrator(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAdministrator, opts...).ToFunc()
 }
 
 // ByFlags orders the results by the flags field.

@@ -1,4 +1,183 @@
 definitions:
+  device.ManagementMode:
+    enum:
+    - personal
+    - personal
+    - supervised
+    type: string
+    x-enum-varnames:
+    - DefaultManagementMode
+    - ManagementModePersonal
+    - ManagementModeSupervised
+  ent.Account:
+    properties:
+      actions_required:
+        description: ActionsRequired holds the value of the "actions_required" field.
+        items:
+          $ref: '#/definitions/model.ActionRequiredResponse'
+        type: array
+      edges:
+        allOf:
+        - $ref: '#/definitions/ent.AccountEdges'
+        description: |-
+          Edges holds the relations/edges for other nodes in the graph.
+          The values are being populated by the AccountQuery when eager-loading is set.
+      email:
+        description: Email holds the value of the "email" field.
+        type: string
+      failed_attempts:
+        description: FailedAttempts holds the value of the "failed_attempts" field.
+        type: integer
+      flags:
+        description: Flags holds the value of the "flags" field.
+        type: integer
+      id:
+        description: ID of the ent.
+        type: string
+      mfa_enabled:
+        description: MfaEnabled holds the value of the "mfa_enabled" field.
+        type: boolean
+      scheduled_deletion_at:
+        description: ScheduledDeletionAt holds the value of the "scheduled_deletion_at"
+          field.
+        type: string
+    type: object
+  ent.AccountEdges:
+    properties:
+      devices:
+        description: Devices holds the value of the devices edge.
+        items:
+          $ref: '#/definitions/ent.Device'
+        type: array
+      organization:
+        allOf:
+        - $ref: '#/definitions/ent.Organization'
+        description: Organization holds the value of the organization edge.
+      profile:
+        allOf:
+        - $ref: '#/definitions/ent.Profile'
+        description: Profile holds the value of the profile edge.
+      sessions:
+        description: Sessions holds the value of the sessions edge.
+        items:
+          $ref: '#/definitions/ent.Session'
+        type: array
+    type: object
+  ent.Device:
+    properties:
+      flags:
+        description: Flags holds the value of the "flags" field.
+        type: integer
+      last_seen_at:
+        description: LastSeenAt holds the value of the "last_seen_at" field.
+        type: string
+      management_mode:
+        allOf:
+        - $ref: '#/definitions/device.ManagementMode'
+        description: ManagementMode holds the value of the "management_mode" field.
+      model:
+        description: Model holds the value of the "model" field.
+        type: string
+      os:
+        description: Os holds the value of the "os" field.
+        type: string
+      serial_number:
+        description: ID of the ent.
+        type: string
+    type: object
+  ent.Organization:
+    properties:
+      administrators:
+        description: Administrators holds the value of the "administrators" field.
+        items:
+          type: string
+        type: array
+      description:
+        description: Description holds the value of the "description" field.
+        type: string
+      edges:
+        allOf:
+        - $ref: '#/definitions/ent.OrganizationEdges'
+        description: |-
+          Edges holds the relations/edges for other nodes in the graph.
+          The values are being populated by the OrganizationQuery when eager-loading is set.
+      flags:
+        description: Flags holds the value of the "flags" field.
+        type: integer
+      id:
+        description: ID of the ent.
+        type: string
+      name:
+        description: Name holds the value of the "name" field.
+        type: string
+      slug:
+        description: Slug holds the value of the "slug" field.
+        type: string
+      type:
+        allOf:
+        - $ref: '#/definitions/organization.Type'
+        description: Type holds the value of the "type" field.
+    type: object
+  ent.OrganizationEdges:
+    properties:
+      devices:
+        description: Devices holds the value of the devices edge.
+        items:
+          $ref: '#/definitions/ent.Device'
+        type: array
+      members:
+        description: Members holds the value of the members edge.
+        items:
+          $ref: '#/definitions/ent.Account'
+        type: array
+    type: object
+  ent.Profile:
+    properties:
+      avatar:
+        description: Avatar holds the value of the "avatar" field.
+        type: string
+      date_of_birth:
+        description: DateOfBirth holds the value of the "date_of_birth" field.
+        type: string
+      edges:
+        allOf:
+        - $ref: '#/definitions/ent.ProfileEdges'
+        description: |-
+          Edges holds the relations/edges for other nodes in the graph.
+          The values are being populated by the ProfileQuery when eager-loading is set.
+      id:
+        description: ID of the ent.
+        type: string
+      name:
+        allOf:
+        - $ref: '#/definitions/model.Name'
+        description: Name holds the value of the "name" field.
+    type: object
+  ent.ProfileEdges:
+    properties:
+      account:
+        allOf:
+        - $ref: '#/definitions/ent.Account'
+        description: Account holds the value of the account edge.
+    type: object
+  ent.Session:
+    properties:
+      created_at:
+        description: CreatedAt holds the value of the "created_at" field.
+        type: string
+      expires_at:
+        description: ExpiresAt holds the value of the "expires_at" field.
+        type: string
+      is_active:
+        description: IsActive holds the value of the "is_active" field.
+        type: boolean
+      last_used_at:
+        description: LastUsedAt holds the value of the "last_used_at" field.
+        type: string
+      token:
+        description: ID of the ent.
+        type: string
+    type: object
   model.ActionKnoxUnseal:
     properties:
       aes_key:
@@ -15,6 +194,15 @@ definitions:
     - name
     - token
     type: object
+  model.ActionRequiredResponse:
+    properties:
+      action:
+        description: The action like CHANGE_PASSWORD, or ENABLE_MFA
+        type: string
+      reason:
+        description: e.g. ENABLE_MFA is required because you are staff
+        type: string
+    type: object
   model.KnoxResponse:
     properties:
       aes:
@@ -23,6 +211,25 @@ definitions:
         $ref: '#/definitions/model.SealStatus'
       version:
         type: string
+    type: object
+  model.Name:
+    properties:
+      display:
+        maxLength: 255
+        minLength: 1
+        type: string
+      first:
+        maxLength: 255
+        minLength: 1
+        type: string
+      last:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - display
+    - first
+    - last
     type: object
   model.SealStatus:
     properties:
@@ -38,6 +245,16 @@ definitions:
       success:
         type: boolean
     type: object
+  organization.Type:
+    enum:
+    - personal
+    - personal
+    - enterprise
+    type: string
+    x-enum-varnames:
+    - DefaultType
+    - TypePersonal
+    - TypeEnterprise
   response.APIError:
     description: |
       # API Error Codes
@@ -77,26 +294,11 @@ definitions:
 info:
   contact: {}
 paths:
-  /knox/status:
-    get:
-      description: get knox status
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/model.KnoxResponse'
-      summary: Get KnoxResponse status on if AES or HMAC is available
-      tags:
-      - knox
-  /knox/unseal:
+  /knox/seal:
     post:
-      consumes:
-      - application/json
-      description: Unseal knox using provided keys and tokens.
+      description: Unseal knox
       parameters:
-      - description: The request to tell the server to unseal
+      - description: The request to tell the server to seal knox
         in: body
         name: request
         required: true
@@ -114,7 +316,63 @@ paths:
           schema:
             $ref: '#/definitions/response.ValidatorAPIError'
         "403":
-          description: 'Possible codes: INVALID_TOKEN, INVALID_AES_KEY, INVALID_HMAC_KEY'
+          description: 'Possible codes: INVALID_TOKEN, KNOX_IS_SEALED'
+          schema:
+            $ref: '#/definitions/response.APIError'
+        "429":
+          description: 'Possible codes: RATELIMIT_EXCEEDED'
+          schema:
+            $ref: '#/definitions/response.APIError'
+      summary: Seal knox
+      tags:
+      - knox
+  /knox/status:
+    get:
+      description: get knox status
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.KnoxResponse'
+        "429":
+          description: 'Possible codes: RATELIMIT_EXCEEDED'
+          schema:
+            $ref: '#/definitions/response.APIError'
+      summary: Get KnoxResponse status on if AES or HMAC is available
+      tags:
+      - knox
+  /knox/unseal:
+    post:
+      consumes:
+      - application/json
+      description: Unseal knox using provided keys and tokens.
+      parameters:
+      - description: The request to tell the server to unseal knox
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.ActionKnoxUnseal'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.SuccessResponse'
+        "400":
+          description: Validation failed for input fields
+          schema:
+            $ref: '#/definitions/response.ValidatorAPIError'
+        "403":
+          description: 'Possible codes: INVALID_TOKEN, KNOX_IS_UNSEALED, INVALID_AES_KEY,
+            INVALID_HMAC_KEY'
+          schema:
+            $ref: '#/definitions/response.APIError'
+        "429":
+          description: 'Possible codes: RATELIMIT_EXCEEDED'
           schema:
             $ref: '#/definitions/response.APIError'
       summary: Unseal knox with specific keys
@@ -125,8 +383,33 @@ paths:
       description: Ping Pong
       produces:
       - application/json
-      responses: {}
+      responses:
+        "500":
+          description: 'Possible codes: KNOX_IS_SEALED'
+          schema:
+            $ref: '#/definitions/response.APIError'
       summary: Ping Pong
       tags:
       - v1
+  /user/create:
+    get:
+      description: Create a user account
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ent.Account'
+        "400":
+          description: 'Possible codes: USER_ALREADY_EXISTS'
+          schema:
+            $ref: '#/definitions/response.APIError'
+        "500":
+          description: 'Possible codes: KNOX_IS_SEALED, USER_CREATION_FAILED'
+          schema:
+            $ref: '#/definitions/response.APIError'
+      summary: Create a user account
+      tags:
+      - v1 user
 swagger: "2.0"

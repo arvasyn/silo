@@ -32,7 +32,7 @@ type Organization struct {
 	Type organization.Type `json:"type,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the OrganizationQuery when eager-loading is set.
-	Edges        OrganizationEdges `json:"edges"`
+	Edges        OrganizationEdges `json:"with"`
 	selectValues sql.SelectValues
 }
 

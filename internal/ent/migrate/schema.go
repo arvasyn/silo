@@ -11,8 +11,8 @@ var (
 	// AccountsColumns holds the columns for the "accounts" table.
 	AccountsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
-		{Name: "administrator", Type: field.TypeBool, Default: false},
 		{Name: "flags", Type: field.TypeUint64, Default: 0},
+		{Name: "actions_required", Type: field.TypeJSON},
 		{Name: "email", Type: field.TypeString},
 		{Name: "email_hash", Type: field.TypeString, Unique: true},
 		{Name: "password_hash", Type: field.TypeString},
@@ -87,6 +87,7 @@ var (
 	// ProfilesColumns holds the columns for the "profiles" table.
 	ProfilesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
+		{Name: "name", Type: field.TypeJSON},
 		{Name: "date_of_birth", Type: field.TypeString},
 		{Name: "avatar", Type: field.TypeString, Nullable: true},
 		{Name: "account_profile", Type: field.TypeUUID, Unique: true},
@@ -99,7 +100,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "profiles_accounts_profile",
-				Columns:    []*schema.Column{ProfilesColumns[3]},
+				Columns:    []*schema.Column{ProfilesColumns[4]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -113,6 +114,7 @@ var (
 		{Name: "expires_at", Type: field.TypeTime},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "account_sessions", Type: field.TypeUUID, Nullable: true},
+		{Name: "device_sessions", Type: field.TypeString, Unique: true, Nullable: true},
 	}
 	// SessionsTable holds the schema information for the "sessions" table.
 	SessionsTable = &schema.Table{
@@ -124,6 +126,12 @@ var (
 				Symbol:     "sessions_accounts_sessions",
 				Columns:    []*schema.Column{SessionsColumns[5]},
 				RefColumns: []*schema.Column{AccountsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "sessions_devices_sessions",
+				Columns:    []*schema.Column{SessionsColumns[6]},
+				RefColumns: []*schema.Column{DevicesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
@@ -144,4 +152,5 @@ func init() {
 	DevicesTable.ForeignKeys[1].RefTable = OrganizationsTable
 	ProfilesTable.ForeignKeys[0].RefTable = AccountsTable
 	SessionsTable.ForeignKeys[0].RefTable = AccountsTable
+	SessionsTable.ForeignKeys[1].RefTable = DevicesTable
 }

@@ -3,11 +3,13 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/arvasyn/silo/api/model"
 	"github.com/arvasyn/silo/internal/ent/account"
 	"github.com/arvasyn/silo/internal/ent/profile"
 	"github.com/google/uuid"
@@ -17,14 +19,16 @@ import (
 type Profile struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID uuid.UUID `json:"id,omitempty"`
+	ID uuid.UUID `json:"-"`
+	// Name holds the value of the "name" field.
+	Name model.Name `json:"name"`
 	// DateOfBirth holds the value of the "date_of_birth" field.
-	DateOfBirth string `json:"date_of_birth,omitempty"`
+	DateOfBirth string `json:"date_of_birth"`
 	// Avatar holds the value of the "avatar" field.
-	Avatar string `json:"avatar,omitempty"`
+	Avatar string `json:"avatar"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ProfileQuery when eager-loading is set.
-	Edges           ProfileEdges `json:"edges"`
+	Edges           ProfileEdges `json:"-"`
 	account_profile *uuid.UUID
 	selectValues    sql.SelectValues
 }
@@ -54,6 +58,8 @@ func (*Profile) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case profile.FieldName:
+			values[i] = new([]byte)
 		case profile.FieldDateOfBirth, profile.FieldAvatar:
 			values[i] = new(sql.NullString)
 		case profile.FieldID:
@@ -80,6 +86,14 @@ func (_m *Profile) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.ID = *value
+			}
+		case profile.FieldName:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field name", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Name); err != nil {
+					return fmt.Errorf("unmarshal field name: %w", err)
+				}
 			}
 		case profile.FieldDateOfBirth:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -141,6 +155,9 @@ func (_m *Profile) String() string {
 	var builder strings.Builder
 	builder.WriteString("Profile(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("name=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Name))
+	builder.WriteString(", ")
 	builder.WriteString("date_of_birth=")
 	builder.WriteString(_m.DateOfBirth)
 	builder.WriteString(", ")

@@ -5,6 +5,7 @@ package runtime
 import (
 	"time"
 
+	"github.com/arvasyn/silo/api/model"
 	"github.com/arvasyn/silo/internal/ent/account"
 	"github.com/arvasyn/silo/internal/ent/device"
 	"github.com/arvasyn/silo/internal/ent/organization"
@@ -20,14 +21,14 @@ import (
 func init() {
 	accountFields := schema.Account{}.Fields()
 	_ = accountFields
-	// accountDescAdministrator is the schema descriptor for administrator field.
-	accountDescAdministrator := accountFields[1].Descriptor()
-	// account.DefaultAdministrator holds the default value on creation for the administrator field.
-	account.DefaultAdministrator = accountDescAdministrator.Default.(bool)
 	// accountDescFlags is the schema descriptor for flags field.
-	accountDescFlags := accountFields[2].Descriptor()
+	accountDescFlags := accountFields[1].Descriptor()
 	// account.DefaultFlags holds the default value on creation for the flags field.
 	account.DefaultFlags = accountDescFlags.Default.(uint64)
+	// accountDescActionsRequired is the schema descriptor for actions_required field.
+	accountDescActionsRequired := accountFields[2].Descriptor()
+	// account.DefaultActionsRequired holds the default value on creation for the actions_required field.
+	account.DefaultActionsRequired = accountDescActionsRequired.Default.([]model.ActionRequiredResponse)
 	// accountDescMfaEnabled is the schema descriptor for mfa_enabled field.
 	accountDescMfaEnabled := accountFields[6].Descriptor()
 	// account.DefaultMfaEnabled holds the default value on creation for the mfa_enabled field.

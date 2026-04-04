@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/arvasyn/silo/api/model"
 	"github.com/arvasyn/silo/internal/ent/account"
 	"github.com/arvasyn/silo/internal/ent/device"
 	"github.com/arvasyn/silo/internal/ent/organization"
@@ -25,20 +26,6 @@ type AccountCreate struct {
 	hooks    []Hook
 }
 
-// SetAdministrator sets the "administrator" field.
-func (_c *AccountCreate) SetAdministrator(v bool) *AccountCreate {
-	_c.mutation.SetAdministrator(v)
-	return _c
-}
-
-// SetNillableAdministrator sets the "administrator" field if the given value is not nil.
-func (_c *AccountCreate) SetNillableAdministrator(v *bool) *AccountCreate {
-	if v != nil {
-		_c.SetAdministrator(*v)
-	}
-	return _c
-}
-
 // SetFlags sets the "flags" field.
 func (_c *AccountCreate) SetFlags(v uint64) *AccountCreate {
 	_c.mutation.SetFlags(v)
@@ -50,6 +37,12 @@ func (_c *AccountCreate) SetNillableFlags(v *uint64) *AccountCreate {
 	if v != nil {
 		_c.SetFlags(*v)
 	}
+	return _c
+}
+
+// SetActionsRequired sets the "actions_required" field.
+func (_c *AccountCreate) SetActionsRequired(v []model.ActionRequiredResponse) *AccountCreate {
+	_c.mutation.SetActionsRequired(v)
 	return _c
 }
 
@@ -258,13 +251,13 @@ func (_c *AccountCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *AccountCreate) defaults() {
-	if _, ok := _c.mutation.Administrator(); !ok {
-		v := account.DefaultAdministrator
-		_c.mutation.SetAdministrator(v)
-	}
 	if _, ok := _c.mutation.Flags(); !ok {
 		v := account.DefaultFlags
 		_c.mutation.SetFlags(v)
+	}
+	if _, ok := _c.mutation.ActionsRequired(); !ok {
+		v := account.DefaultActionsRequired
+		_c.mutation.SetActionsRequired(v)
 	}
 	if _, ok := _c.mutation.MfaEnabled(); !ok {
 		v := account.DefaultMfaEnabled
@@ -282,11 +275,11 @@ func (_c *AccountCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *AccountCreate) check() error {
-	if _, ok := _c.mutation.Administrator(); !ok {
-		return &ValidationError{Name: "administrator", err: errors.New(`ent: missing required field "Account.administrator"`)}
-	}
 	if _, ok := _c.mutation.Flags(); !ok {
 		return &ValidationError{Name: "flags", err: errors.New(`ent: missing required field "Account.flags"`)}
+	}
+	if _, ok := _c.mutation.ActionsRequired(); !ok {
+		return &ValidationError{Name: "actions_required", err: errors.New(`ent: missing required field "Account.actions_required"`)}
 	}
 	if _, ok := _c.mutation.Email(); !ok {
 		return &ValidationError{Name: "email", err: errors.New(`ent: missing required field "Account.email"`)}
@@ -338,13 +331,13 @@ func (_c *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 		_node.ID = id
 		_spec.ID.Value = &id
 	}
-	if value, ok := _c.mutation.Administrator(); ok {
-		_spec.SetField(account.FieldAdministrator, field.TypeBool, value)
-		_node.Administrator = value
-	}
 	if value, ok := _c.mutation.Flags(); ok {
 		_spec.SetField(account.FieldFlags, field.TypeUint64, value)
 		_node.Flags = value
+	}
+	if value, ok := _c.mutation.ActionsRequired(); ok {
+		_spec.SetField(account.FieldActionsRequired, field.TypeJSON, value)
+		_node.ActionsRequired = value
 	}
 	if value, ok := _c.mutation.Email(); ok {
 		_spec.SetField(account.FieldEmail, field.TypeString, value)

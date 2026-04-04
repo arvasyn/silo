@@ -409,12 +409,12 @@ func (_q *AccountQuery) WithDevices(opts ...func(*DeviceQuery)) *AccountQuery {
 // Example:
 //
 //	var v []struct {
-//		Administrator bool `json:"administrator,omitempty"`
+//		Flags uint64 `json:"flags"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Account.Query().
-//		GroupBy(account.FieldAdministrator).
+//		GroupBy(account.FieldFlags).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *AccountQuery) GroupBy(field string, fields ...string) *AccountGroupBy {
@@ -432,11 +432,11 @@ func (_q *AccountQuery) GroupBy(field string, fields ...string) *AccountGroupBy 
 // Example:
 //
 //	var v []struct {
-//		Administrator bool `json:"administrator,omitempty"`
+//		Flags uint64 `json:"flags"`
 //	}
 //
 //	client.Account.Query().
-//		Select(account.FieldAdministrator).
+//		Select(account.FieldFlags).
 //		Scan(ctx, &v)
 func (_q *AccountQuery) Select(fields ...string) *AccountSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
